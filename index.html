@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🏛️ 殖民帝國 |Empire</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Cinzel+Decorative:wght@400;700&family=Cinzel:wght@400;600&display=swap');
+
+  :root {
+    --parchment: #f4e4b8;
+    --parchment-dark: #d4b87a;
+    --ink: #1a0f00;
+    --ink-light: #3d2b0a;
+    --mahogany: #4a1c0a;
+    --mahogany-light: #7a3520;
+    --gold: #c8973a;
+    --gold-bright: #f0c060;
+    --green-felt: #2d5a27;
+    --green-felt-light: #3d7a35;
+    --cream: #fdf6e3;
+    --red-seal: #8b1a1a;
+    --shadow: rgba(0,0,0,0.5);
+    --brass: #b8862a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #0d0805;
+    font-family: 'IM Fell English', serif;
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow-x: hidden;
+    background-image: 
+      radial-gradient(ellipse at 20% 50%, rgba(74,28,10,0.3) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 50%, rgba(74,28,10,0.3) 0%, transparent 60%);
+  }
+
+  /* ══════════════════════════════════════
+     MAIN GAME CONTAINER
+  ══════════════════════════════════════ */
+  #game-container {
+    width: 100%;
+    max-width: 900px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  /* ══════════════════════════════════════
+     HEADER / TITLE BAR
+  ══════════════════════════════════════ */
+  #title-bar {
+    background: linear-gradient(135deg, var(--mahogany) 0%, #6b2810 50%, var(--mahogany) 100%);
+    border: 3px solid var(--gold);
+    border-radius: 4px;
+    padding: 8px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.8), inset 0 1px 0 rgba(255,220,100,0.2);
+  }
+
+  #title-bar h1 {
+    font-family: 'Cinzel Decorative', cursive;
+    color: var(--gold-bright);
+    font-size: clamp(0.9rem, 2.5vw, 1.4rem);
+    text-shadow: 0 0 20px rgba(200,150,0,0.6), 2px 2px 4px rgba(0,0,0,0.9);
+    letter-spacing: 2px;
+  }
+
+  #season-display {
+    text-align: right;
+    color: var(--parchment);
+    font-family: 'Cinzel', serif;
+    font-size: 0.8rem;
+    line-height: 1.6;
+  }
+
+  #season-display .year-label {
+    color: var(--gold);
+    font-weight: 600;
+    font-size: 1rem;
+  }
+
+  /* ══════════════════════════════════════
+     WINDOW / SCENE VIEW
+  ══════════════════════════════════════ */
+  #scene-window {
+    background: linear-gradient(180deg, #87CEEB 0%, #B0E0FF 40%, #90EE90 70%, #228B22 100%);
+    border: 4px solid var(--mahogany);
+    border-radius: 2px;
+    height: clamp(120px, 22vw, 180px);
+    position: relative;
+    overflow: hidden;
+    box-shadow: inset 0 0 30px rgba(0,0,0,0.3);
+  }
+
+  .scene-building {
+    position: absolute;
+    bottom: 25%;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    filter: drop-shadow(2px 2px 4px rgba(0,0,0,0.4));
+    
+  }
+  .b1 { left: 5%; animation-delay: 0s; }
+  .b2 { left: 18%; animation-delay: 0.5s; font-size: clamp(1.8rem, 4vw, 3rem); }
+  .b3 { left: 33%; animation-delay: 1s; }
+  .b4 { left: 50%; animation-delay: 0.3s; font-size: clamp(2.2rem, 5.5vw, 4rem); }
+  .b5 { left: 67%; animation-delay: 0.8s; font-size: clamp(1.5rem, 3.5vw, 2.5rem); }
+  .b6 { left: 80%; animation-delay: 1.2s; }
+  .b7 { right: 2%; animation-delay: 0.6s; font-size: clamp(1.8rem, 4vw, 3rem); }
+
+  @keyframes buildingBob {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-3px); }
+  }
+
+  .scene-cloud {
+    position: absolute;
+    font-size: clamp(1.5rem, 3vw, 2.5rem);
+    animation: cloudFloat linear infinite;
+    top: 8%;
+    opacity: 0.8;
+  }
+  .c1 { animation-duration: 25s; left: -10%; }
+  .c2 { animation-duration: 35s; left: -10%; top: 20%; animation-delay: -12s; }
+  .c3 { animation-duration: 20s; left: -10%; top: 5%; animation-delay: -8s; }
+
+  @keyframes cloudFloat {
+    from { transform: translateX(0); }
+    to { transform: translateX(1000px); }
+  }
+
+  .scene-ship {
+    position: absolute;
+    bottom: 5%;
+    font-size: clamp(1.5rem, 3vw, 2.5rem);
+    animation: shipSail 15s ease-in-out infinite;
+    filter: drop-shadow(1px 1px 2px rgba(0,0,0,0.5));
+  }
+
+  @keyframes shipSail {
+    0%,100% { transform: translateX(0) rotate(-1deg); }
+    50% { transform: translateX(30px) rotate(1deg); }
+  }
+
+  /* Window frame overlay */
+  #scene-window::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: 
+      linear-gradient(90deg, transparent 49%, rgba(74,28,10,0.6) 49%, rgba(74,28,10,0.6) 51%, transparent 51%),
+      linear-gradient(0deg, transparent 49%, rgba(74,28,10,0.6) 49%, rgba(74,28,10,0.6) 51%, transparent 51%);
+    pointer-events: none;
+    z-index: 5;
+  }
+
+  /* ══════════════════════════════════════
+     DESK SURFACE
+  ══════════════════════════════════════ */
+  #desk {
+    background: linear-gradient(160deg, var(--mahogany-light) 0%, #5a2015 30%, var(--mahogany) 60%, #3a1208 100%);
+    border: 3px solid var(--gold);
+    border-radius: 4px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    box-shadow: 
+      0 8px 32px rgba(0,0,0,0.8),
+      inset 0 1px 0 rgba(255,220,100,0.15),
+      inset 0 -1px 0 rgba(0,0,0,0.5);
+    position: relative;
+  }
+
+  /* Desk texture overlay */
+  #desk::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg width='4' height='4' viewBox='0 0 4 4' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 3h1v1H1V3zm2-2h1v1H3V1z' fill='rgba(0,0,0,0.08)'/%3E%3C/svg%3E");
+    border-radius: 4px;
+    pointer-events: none;
+  }
+
+  /* ══════════════════════════════════════
+     DESK ITEMS ROW (top)
+  ══════════════════════════════════════ */
+  #desk-items {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .desk-item {
+    font-size: clamp(2rem, 5vw, 3rem);
+    filter: drop-shadow(2px 3px 6px rgba(0,0,0,0.7));
+    cursor: pointer;
+    transition: transform 0.2s, filter 0.2s;
+    user-select: none;
+  }
+
+  .desk-item:hover, .desk-item:active {
+    transform: scale(1.15) translateY(-3px);
+    filter: drop-shadow(3px 5px 10px rgba(0,0,0,0.8));
+  }
+
+  /* ══════════════════════════════════════
+     ACTION BUTTONS GRID
+  ══════════════════════════════════════ */
+  #action-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .action-btn {
+    background: linear-gradient(180deg, var(--parchment) 0%, var(--parchment-dark) 100%);
+    border: 2px solid var(--mahogany);
+    border-radius: 3px;
+    padding: 10px 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    transition: all 0.15s;
+    box-shadow: 
+      2px 2px 0 var(--mahogany),
+      inset 0 1px 0 rgba(255,255,255,0.4);
+    position: relative;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .action-btn:hover {
+    background: linear-gradient(180deg, #fff5d0 0%, var(--parchment) 100%);
+    transform: translateY(-1px);
+    box-shadow: 3px 3px 0 var(--mahogany), inset 0 1px 0 rgba(255,255,255,0.5);
+  }
+
+  .action-btn:active, .action-btn.pressed {
+    transform: translate(2px, 2px);
+    box-shadow: 0 0 0 var(--mahogany), inset 0 2px 4px rgba(0,0,0,0.2);
+  }
+
+  .btn-emoji {
+    font-size: clamp(1.4rem, 4vw, 2rem);
+    line-height: 1;
+  }
+
+  .btn-label {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(0.55rem, 1.5vw, 0.72rem);
+    font-weight: 600;
+    color: var(--mahogany);
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    line-height: 1.2;
+  }
+
+  .btn-key {
+    position: absolute;
+    top: 2px;
+    right: 4px;
+    font-size: 0.55rem;
+    color: var(--mahogany-light);
+    font-family: monospace;
+    opacity: 0.6;
+  }
+
+  /* ══════════════════════════════════════
+     BOTTOM UTILITY BUTTONS
+  ══════════════════════════════════════ */
+  #util-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+
+  .util-btn {
+    background: linear-gradient(180deg, #2a2a2a 0%, #111 100%);
+    border: 2px solid var(--gold);
+    border-radius: 3px;
+    padding: 8px 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    cursor: pointer;
+    transition: all 0.15s;
+    box-shadow: 0 2px 0 var(--brass), inset 0 1px 0 rgba(255,220,100,0.1);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .util-btn:hover {
+    background: linear-gradient(180deg, #444 0%, #222 100%);
+    box-shadow: 0 3px 0 var(--brass), inset 0 1px 0 rgba(255,220,100,0.2);
+  }
+
+  .util-btn:active, .util-btn.pressed {
+    transform: translateY(2px);
+    box-shadow: 0 0 0 var(--brass);
+  }
+
+  .util-btn .btn-emoji { font-size: clamp(1rem, 3vw, 1.4rem); }
+  .util-btn .btn-label {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(0.5rem, 1.3vw, 0.65rem);
+    color: var(--gold);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  /* ══════════════════════════════════════
+     MESSAGE / LOG PANEL
+  ══════════════════════════════════════ */
+  #message-panel {
+    background: rgba(0,0,0,0.85);
+    border: 2px solid var(--gold);
+    border-radius: 3px;
+    padding: 10px 14px;
+    min-height: 60px;
+    max-height: 100px;
+    overflow-y: auto;
+    font-family: 'IM Fell English', serif;
+    font-size: clamp(0.8rem, 2vw, 0.95rem);
+    color: var(--gold-bright);
+    line-height: 1.5;
+    box-shadow: inset 0 2px 8px rgba(0,0,0,0.5);
+  }
+
+  #message-panel::-webkit-scrollbar { width: 4px; }
+  #message-panel::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 2px; }
+
+  .msg-line {
+    opacity: 0;
+    animation: msgFadeIn 0.3s forwards;
+    border-bottom: 1px solid rgba(200,150,0,0.1);
+    padding: 2px 0;
+  }
+
+  @keyframes msgFadeIn {
+    from { opacity: 0; transform: translateX(-10px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  /* ══════════════════════════════════════
+     STATS BAR
+  ══════════════════════════════════════ */
+  #stats-bar {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .stat-pill {
+    background: rgba(0,0,0,0.7);
+    border: 1px solid var(--gold);
+    border-radius: 20px;
+    padding: 4px 10px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: clamp(0.65rem, 1.8vw, 0.8rem);
+    color: var(--parchment);
+    font-family: 'Cinzel', serif;
+    flex: 1;
+    justify-content: center;
+    min-width: 80px;
+  }
+
+  .stat-value {
+    color: var(--gold-bright);
+    font-weight: 600;
+  }
+
+  /* ══════════════════════════════════════
+     MODAL OVERLAY
+  ══════════════════════════════════════ */
+  #modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  #modal-overlay.show { display: flex; }
+
+  #modal-box {
+    background: linear-gradient(160deg, var(--parchment) 0%, var(--cream) 50%, var(--parchment-dark) 100%);
+    border: 4px solid var(--mahogany);
+    border-radius: 4px;
+    padding: 24px;
+    max-width: 500px;
+    width: 100%;
+    max-height: 80vh;
+    overflow-y: auto;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.9), inset 0 1px 0 rgba(255,255,255,0.5);
+    position: relative;
+  }
+
+  #modal-box h2 {
+    font-family: 'Cinzel Decorative', cursive;
+    color: var(--mahogany);
+    font-size: clamp(1rem, 3vw, 1.4rem);
+    margin-bottom: 16px;
+    text-align: center;
+    border-bottom: 2px solid var(--gold);
+    padding-bottom: 10px;
+  }
+
+  #modal-content {
+    font-size: clamp(0.85rem, 2vw, 1rem);
+    color: var(--ink-light);
+    line-height: 1.7;
+  }
+
+  .modal-item {
+    background: rgba(74,28,10,0.08);
+    border: 1px solid var(--parchment-dark);
+    border-radius: 3px;
+    padding: 10px;
+    margin: 8px 0;
+    cursor: pointer;
+    transition: background 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .modal-item:hover { background: rgba(74,28,10,0.15); }
+  .modal-item-emoji { font-size: 1.5rem; }
+  .modal-item-text { flex: 1; font-size: 0.9rem; }
+  .modal-item-cost { color: var(--red-seal); font-weight: bold; font-size: 0.85rem; }
+
+  #modal-close {
+    position: absolute;
+    top: 10px;
+    right: 14px;
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    cursor: pointer;
+    color: var(--mahogany);
+    line-height: 1;
+    padding: 4px;
+  }
+
+  #modal-close:hover { color: var(--red-seal); }
+
+  /* ══════════════════════════════════════
+     VIRTUAL JOYSTICK
+  ══════════════════════════════════════ */
+  #joystick-container {
+    display: none;
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    z-index: 200;
+  }
+
+  @media (max-width: 600px) {
+    #joystick-container { display: block; }
+  }
+
+  #joystick-base {
+    width: 110px;
+    height: 110px;
+    background: radial-gradient(circle, rgba(255,255,255,0.15) 0%, rgba(0,0,0,0.6) 100%);
+    border: 3px solid rgba(200,150,0,0.5);
+    border-radius: 50%;
+    position: relative;
+    touch-action: none;
+  }
+
+  #joystick-knob {
+    width: 44px;
+    height: 44px;
+    background: radial-gradient(circle at 35% 35%, rgba(255,255,255,0.5) 0%, rgba(200,150,0,0.8) 50%, rgba(100,60,0,0.9) 100%);
+    border: 2px solid var(--gold-bright);
+    border-radius: 50%;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.6);
+    transition: box-shadow 0.1s;
+    touch-action: none;
+  }
+
+  .joystick-dir {
+    position: absolute;
+    font-size: 0.8rem;
+    color: rgba(200,150,0,0.6);
+    pointer-events: none;
+  }
+  .jd-up { top: 2px; left: 50%; transform: translateX(-50%); }
+  .jd-down { bottom: 2px; left: 50%; transform: translateX(-50%); }
+  .jd-left { left: 2px; top: 50%; transform: translateY(-50%); }
+  .jd-right { right: 2px; top: 50%; transform: translateY(-50%); }
+
+  /* ══════════════════════════════════════
+     KEYBOARD SHORTCUT HINT
+  ══════════════════════════════════════ */
+  #kbd-hints {
+    text-align: center;
+    color: rgba(200,150,0,0.4);
+    font-size: 0.6rem;
+    font-family: monospace;
+    letter-spacing: 1px;
+  }
+
+  /* ══════════════════════════════════════
+     NOTIFICATION TOAST
+  ══════════════════════════════════════ */
+  #toast {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: var(--mahogany);
+    border: 2px solid var(--gold);
+    border-radius: 4px;
+    padding: 10px 16px;
+    color: var(--gold-bright);
+    font-family: 'Cinzel', serif;
+    font-size: 0.85rem;
+    z-index: 300;
+    transform: translateX(200%);
+    transition: transform 0.3s ease;
+    max-width: 250px;
+  }
+
+  #toast.show { transform: translateX(0); }
+
+  /* ══════════════════════════════════════
+     RESPONSIVE TWEAKS
+  ══════════════════════════════════════ */
+  @media (max-width: 480px) {
+    #action-grid { grid-template-columns: repeat(3, 1fr); gap: 5px; }
+    #util-grid { grid-template-columns: repeat(4, 1fr); gap: 4px; }
+    .action-btn { padding: 8px 4px; }
+    #desk { padding: 10px; gap: 8px; }
+  }
+
+  @media (min-width: 700px) {
+    #game-container { padding: 16px; }
+  }
+
+  /* Selected nav highlight */
+  .action-btn.active-nav {
+    outline: 3px solid var(--gold-bright);
+    outline-offset: -1px;
+  }
+</style>
+</head>
+<body>
+
+<div id="game-container">
+
+  <!-- TITLE BAR -->
+  <div id="title-bar">
+    <h1>🏛️ 殖民地總督</h1>
+    <div id="season-display">
+      <div class="year-label">Year <span id="year-num">1</span></div>
+      <div>Season: <span id="season-name">🌵 Dry</span></div>
+    </div>
+  </div>
+
+  <!-- SCENE WINDOW -->
+  <div id="scene-window">
+    <span class="scene-cloud c1">☁️</span>
+    <span class="scene-cloud c2">🌤️</span>
+    <span class="scene-cloud c3">⛅</span>
+    <span class="scene-building b1">🏛️</span>
+    <span class="scene-building b2">🏠</span>
+    <span class="scene-building b3">⛪</span>
+    <span class="scene-building b4">🏰</span>
+    <span class="scene-building b5">🌴</span>
+    <span class="scene-building b6">🏗️</span>
+    <span class="scene-building b7">🌲</span>
+    <span class="scene-ship" style="left:10%">⛵</span>
+    <span class="scene-ship" style="right:5%; animation-delay:-7s">🚢</span>
+  </div>
+
+  <!-- DESK -->
+  <div id="desk">
+
+    <!-- STATS BAR -->
+    <div id="stats-bar">
+      <div class="stat-pill">💰 <span class="stat-value" id="stat-gold">850</span></div>
+      <div class="stat-pill">👥 <span class="stat-value" id="stat-pop">1,240</span></div>
+      <div class="stat-pill">⚔️ <span class="stat-value" id="stat-army">80</span></div>
+      <div class="stat-pill">😊 <span class="stat-value" id="stat-morale">72%</span></div>
+    </div>
+
+    <!-- DESK ITEMS -->
+    <div id="desk-items">
+      <span class="desk-item" title="電話 - 通訊" onclick="triggerAction('contacts')">☎️</span>
+      <span class="desk-item" title="日誌本" onclick="triggerAction('logbook')">📔</span>
+      <span class="desk-item" title="地圖" onclick="triggerAction('map')">🗺️</span>
+      <span class="desk-item" title="報告文件" onclick="triggerAction('reports')">📋</span>
+      <span class="desk-item" title="印章" onclick="toast('總督印章已蓋印 ✔️')">🎖️</span>
+      <span class="desk-item" title="羽毛筆" onclick="toast('正在起草敕令...')">🖋️</span>
+    </div>
+
+    <!-- ACTION BUTTONS GRID -->
+    <div id="action-grid">
+      <button class="action-btn" onclick="triggerAction('consult')" data-nav="0">
+        <span class="btn-key">Q</span>
+        <span class="btn-emoji">🤝</span>
+        <span class="btn-label">CONSULTATIONS<br>諮詢</span>
+      </button>
+      <button class="action-btn" onclick="triggerAction('contacts')" data-nav="1">
+        <span class="btn-key">W</span>
+        <span class="btn-emoji">📜</span>
+        <span class="btn-label">CONTACTS<br>人脈</span>
+      </button>
+      <button class="action-btn" onclick="triggerAction('encounters')" data-nav="2">
+        <span class="btn-key">E</span>
+        <span class="btn-emoji">⚔️</span>
+        <span class="btn-label">ENCOUNTERS<br>遭遇</span>
+      </button>
+      <button class="action-btn" onclick="triggerAction('logbook')" data-nav="3">
+        <span class="btn-key">A</span>
+        <span class="btn-emoji">📔</span>
+        <span class="btn-label">LOGBOOK<br>航海日誌</span>
+      </button>
+      <button class="action-btn" onclick="triggerAction('reports')" data-nav="4">
+        <span class="btn-key">S</span>
+        <span class="btn-emoji">📊</span>
+        <span class="btn-label">REPORTS<br>報告</span>
+      </button>
+      <button class="action-btn" onclick="triggerAction('trade')" data-nav="5">
+        <span class="btn-key">D</span>
+        <span class="btn-emoji">⚖️</span>
+        <span class="btn-label">TRADE<br>貿易</span>
+      </button>
+    </div>
+
+    <!-- MESSAGE PANEL -->
+    <div id="message-panel">
+      <div class="msg-line">📜 歡迎，殖民地總督閣下。第一年，旱季。您的殖民地正等待您的裁決...</div>
+    </div>
+
+    <!-- UTILITY BUTTONS -->
+    <div id="util-grid">
+      <button class="util-btn" onclick="saveGame()">
+        <span class="btn-emoji">💾</span>
+        <span class="btn-label">SAVE</span>
+      </button>
+      <button class="util-btn" onclick="restoreGame()">
+        <span class="btn-emoji">🔄</span>
+        <span class="btn-label">RESTORE</span>
+      </button>
+      <button class="util-btn" onclick="showHelp()">
+        <span class="btn-emoji">❓</span>
+        <span class="btn-label">HELP</span>
+      </button>
+      <button class="util-btn" onclick="advanceTurn()">
+        <span class="btn-emoji">⏭️</span>
+        <span class="btn-label">NEXT TURN</span>
+      </button>
+    </div>
+
+    <div id="kbd-hints">
+      Q W E A S D — 行動 | ↑↓←→ 選單導航 | Enter 確認 | Esc 關閉
+    </div>
+
+  </div><!-- /desk -->
+</div><!-- /game-container -->
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- VIRTUAL JOYSTICK -->
+<div id="joystick-container">
+  <div id="joystick-base">
+    <span class="joystick-dir jd-up">▲</span>
+    <span class="joystick-dir jd-down">▼</span>
+    <span class="joystick-dir jd-left">◄</span>
+    <span class="joystick-dir jd-right">►</span>
+    <div id="joystick-knob"></div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div id="modal-overlay">
+  <div id="modal-box">
+    <button id="modal-close" onclick="closeModal()">✕</button>
+    <h2 id="modal-title">標題</h2>
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════
+// GAME STATE
+// ══════════════════════════════════════
+const state = {
+  year: 1,
+  seasonIdx: 0,
+  seasons: ['🌵 Dry', '🌧️ Rainy', '🌸 Spring', '❄️ Winter'],
+  gold: 850,
+  population: 1240,
+  army: 80,
+  morale: 72,
+  log: [],
+  navIdx: 0,
+  navMax: 5,
+  contacts: [
+    { name: '葡萄牙商人 António', emoji: '👥', rel: 'Friendly', status: '等待談判' },
+    { name: '原住民首領 Atahualpa', emoji: '👑', rel: 'Neutral', status: '可以談判' },
+    { name: '競爭殖民者 Cromwell', emoji: '⚔️', rel: 'Hostile', status: '威脅邊境' },
+    { name: '教會主教 Padre João', emoji: '✝️', rel: 'Friendly', status: '尋求資助' },
+  ],
+  encounters: [
+    { title: '海盜船隻逼近', emoji: '🏴‍☠️', risk: 'High', reward: '200金', resolved: false },
+    { title: '饑荒跡象出現', emoji: '🌾', risk: 'Medium', reward: '士氣+15', resolved: false },
+    { title: '黃金礦脈發現', emoji: '⛏️', risk: 'Low', reward: '500金', resolved: false },
+    { title: '叛亂密謀偵測', emoji: '🗡️', risk: 'High', reward: '穩定+20', resolved: false },
+  ],
+  tradeGoods: [
+    { name: '香料', emoji: '🌶️', buy: 50, sell: 90, stock: 12 },
+    { name: '絲綢', emoji: '🧵', buy: 80, sell: 140, stock: 8 },
+    { name: '菸草', emoji: '🌿', buy: 30, sell: 55, stock: 25 },
+    { name: '砲火藥', emoji: '💣', buy: 120, sell: 200, stock: 5 },
+  ]
+};
+
+// ══════════════════════════════════════
+// UI HELPERS
+// ══════════════════════════════════════
+function updateStats() {
+  document.getElementById('year-num').textContent = state.year;
+  document.getElementById('season-name').textContent = state.seasons[state.seasonIdx];
+  document.getElementById('stat-gold').textContent = state.gold.toLocaleString();
+  document.getElementById('stat-pop').textContent = state.population.toLocaleString();
+  document.getElementById('stat-army').textContent = state.army;
+  document.getElementById('stat-morale').textContent = state.morale + '%';
+}
+
+function addLog(msg) {
+  const panel = document.getElementById('message-panel');
+  const div = document.createElement('div');
+  div.className = 'msg-line';
+  div.textContent = msg;
+  panel.appendChild(div);
+  panel.scrollTop = panel.scrollHeight;
+  state.log.push(msg);
+}
+
+let toastTimer;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+}
+
+function showModal(title, contentHTML) {
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-content').innerHTML = contentHTML;
+  document.getElementById('modal-overlay').classList.add('show');
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('show');
+}
+
+// ══════════════════════════════════════
+// ACTION HANDLERS
+// ══════════════════════════════════════
+function triggerAction(type) {
+  pulseBtn(type);
+  switch(type) {
+    case 'consult': showConsult(); break;
+    case 'contacts': showContacts(); break;
+    case 'encounters': showEncounters(); break;
+    case 'logbook': showLogbook(); break;
+    case 'reports': showReports(); break;
+    case 'trade': showTrade(); break;
+    case 'map': showMap(); break;
+  }
+}
+
+function showConsult() {
+  const advices = [
+    { emoji: '🏗️', title: '擴建倉庫', desc: '增加貿易容量，可存放更多商品', cost: '-150金', action: () => { if(state.gold>=150){state.gold-=150;addLog('🏗️ 倉庫建設完成，貿易容量擴大');toast('倉庫建設完成！');updateStats();closeModal();} else toast('金幣不足！'); }},
+    { emoji: '⚔️', title: '招募士兵', desc: '徵募20名新兵，增強防衛力量', cost: '-100金 +20軍', action: () => { if(state.gold>=100){state.gold-=100;state.army+=20;addLog('⚔️ 招募20名新兵，軍力提升');toast('招募成功！');updateStats();closeModal();}else toast('金幣不足！'); }},
+    { emoji: '🌾', title: '農業補貼', desc: '資助農民，提升糧食產量與士氣', cost: '-80金 +8%士氣', action: () => { if(state.gold>=80){state.gold-=80;state.morale=Math.min(100,state.morale+8);addLog('🌾 農業補貼政策實施，民心大振');toast('士氣提升！');updateStats();closeModal();}else toast('金幣不足！'); }},
+    { emoji: '📚', title: '建立學校', desc: '教育殖民地子民，長期提升效率', cost: '-200金 +人口增長', action: () => { if(state.gold>=200){state.gold-=200;state.population+=100;addLog('📚 殖民地學校落成，教育文明傳播');toast('學校建成！');updateStats();closeModal();}else toast('金幣不足！'); }},
+  ];
+  let html = '<p style="margin-bottom:12px;color:#5a2015;font-style:italic">請選擇一項施政諮詢：</p>';
+  advices.forEach((a,i) => {
+    html += `<div class="modal-item" onclick="consults[${i}]()">
+      <span class="modal-item-emoji">${a.emoji}</span>
+      <span class="modal-item-text"><strong>${a.title}</strong><br><small>${a.desc}</small></span>
+      <span class="modal-item-cost">${a.cost}</span>
+    </div>`;
+  });
+  window.consults = advices.map(a => a.action);
+  showModal('🤝 施政諮詢 CONSULTATIONS', html);
+}
+
+function showContacts() {
+  let html = '';
+  state.contacts.forEach((c,i) => {
+    const relColor = c.rel === 'Friendly' ? '#2d5a27' : c.rel === 'Hostile' ? '#8b1a1a' : '#7a6020';
+    html += `<div class="modal-item" onclick="contactAction(${i})">
+      <span class="modal-item-emoji">${c.emoji}</span>
+      <span class="modal-item-text">
+        <strong>${c.name}</strong><br>
+        <small style="color:${relColor}">${c.rel} — ${c.status}</small>
+      </span>
+      <span style="font-size:1.2rem">💬</span>
+    </div>`;
+  });
+  showModal('📜 人脈網絡 CONTACTS', html);
+}
+
+window.contactAction = function(i) {
+  const c = state.contacts[i];
+  const outcomes = [
+    () => { state.gold += 120; addLog(`📜 與${c.name}達成貿易協議，獲得120金`); toast('協議達成！+120金'); c.status = '協議已達成'; },
+    () => { state.morale += 5; addLog(`📜 與${c.name}建立友好關係，士氣+5`); toast('外交成功！'); c.rel = 'Friendly'; },
+    () => { state.army += 10; addLog(`📜 ${c.name}提供援軍，軍力+10`); toast('援軍到來！'); },
+    () => { state.gold -= 50; state.morale += 12; addLog(`📜 資助${c.name}，士氣大幅提升`); toast('民心凝聚！'); },
+  ];
+  outcomes[i % outcomes.length]();
+  updateStats();
+  closeModal();
+};
+
+function showEncounters() {
+  let html = '';
+  state.encounters.forEach((e,i) => {
+    const riskColor = e.risk === 'High' ? '#8b1a1a' : e.risk === 'Medium' ? '#7a6020' : '#2d5a27';
+    const overlay = e.resolved ? 'style="opacity:0.5;pointer-events:none"' : '';
+    html += `<div class="modal-item" onclick="resolveEncounter(${i})" ${overlay}>
+      <span class="modal-item-emoji">${e.emoji}</span>
+      <span class="modal-item-text">
+        <strong>${e.title}</strong><br>
+        <small style="color:${riskColor}">風險：${e.risk}</small>
+        ${e.resolved ? '<br><small style="color:green">✔ 已解決</small>' : ''}
+      </span>
+      <span class="modal-item-cost" style="color:#2d5a27">+${e.reward}</span>
+    </div>`;
+  });
+  showModal('⚔️ 事件遭遇 ENCOUNTERS', html);
+}
+
+window.resolveEncounter = function(i) {
+  const e = state.encounters[i];
+  if (e.resolved) return;
+  e.resolved = true;
+  // Parse reward
+  if (e.reward.includes('金')) {
+    const amt = parseInt(e.reward);
+    state.gold += amt;
+  }
+  if (e.reward.includes('士氣')) {
+    const amt = parseInt(e.reward);
+    state.morale = Math.min(100, state.morale + amt);
+  }
+  if (e.reward.includes('穩定')) {
+    const amt = parseInt(e.reward);
+    state.morale = Math.min(100, state.morale + amt);
+  }
+  addLog(`${e.emoji} 事件「${e.title}」已妥善處理！獲得：${e.reward}`);
+  toast(`事件解決！獲得 ${e.reward}`);
+  updateStats();
+  closeModal();
+  setTimeout(() => showEncounters(), 400);
+};
+
+function showLogbook() {
+  let logHtml = state.log.length === 0 
+    ? '<p style="font-style:italic;color:#888">尚無記錄...</p>'
+    : state.log.slice(-15).reverse().map((l,i) => 
+        `<div style="padding:5px 0;border-bottom:1px solid #ddd;font-size:0.88rem">${l}</div>`
+      ).join('');
+  showModal('📔 航海日誌 LOGBOOK', `<div style="max-height:300px;overflow-y:auto">${logHtml}</div>`);
+}
+
+function showReports() {
+  const html = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
+      <div style="background:rgba(74,28,10,0.08);border:1px solid #d4b87a;border-radius:4px;padding:12px;text-align:center">
+        <div style="font-size:2rem">💰</div>
+        <div style="font-weight:bold;font-size:1.1rem;color:#c8973a">${state.gold}</div>
+        <div style="font-size:0.75rem;color:#5a2015">國庫金幣</div>
+      </div>
+      <div style="background:rgba(74,28,10,0.08);border:1px solid #d4b87a;border-radius:4px;padding:12px;text-align:center">
+        <div style="font-size:2rem">👥</div>
+        <div style="font-weight:bold;font-size:1.1rem;color:#c8973a">${state.population.toLocaleString()}</div>
+        <div style="font-size:0.75rem;color:#5a2015">殖民地人口</div>
+      </div>
+      <div style="background:rgba(74,28,10,0.08);border:1px solid #d4b87a;border-radius:4px;padding:12px;text-align:center">
+        <div style="font-size:2rem">⚔️</div>
+        <div style="font-weight:bold;font-size:1.1rem;color:#c8973a">${state.army}</div>
+        <div style="font-size:0.75rem;color:#5a2015">軍事兵力</div>
+      </div>
+      <div style="background:rgba(74,28,10,0.08);border:1px solid #d4b87a;border-radius:4px;padding:12px;text-align:center">
+        <div style="font-size:2rem">😊</div>
+        <div style="font-weight:bold;font-size:1.1rem;color:${state.morale<40?'#8b1a1a':state.morale<70?'#7a6020':'#2d5a27'}">${state.morale}%</div>
+        <div style="font-size:0.75rem;color:#5a2015">民心士氣</div>
+      </div>
+    </div>
+    <div style="background:#f4e4b8;border:1px solid #d4b87a;border-radius:4px;padding:10px;font-size:0.85rem;color:#3d2b0a">
+      📈 <strong>總督評級：</strong>${getGovernorRating()}<br>
+      📅 <strong>目前：</strong>第${state.year}年，${state.seasons[state.seasonIdx]}<br>
+      ⚠️ <strong>警告：</strong>${getWarnings()}
+    </div>`;
+  showModal('📊 殖民地報告 REPORTS', html);
+}
+
+function getGovernorRating() {
+  const score = (state.gold/100) + (state.population/200) + state.army + state.morale;
+  if (score > 80) return '🌟 卓越總督';
+  if (score > 50) return '👍 稱職總督';
+  if (score > 30) return '😐 平庸總督';
+  return '😰 岌岌可危';
+}
+
+function getWarnings() {
+  const warns = [];
+  if (state.gold < 200) warns.push('💰 國庫空虛');
+  if (state.morale < 40) warns.push('😡 民心不穩');
+  if (state.army < 30) warns.push('⚔️ 兵力薄弱');
+  return warns.length ? warns.join(', ') : '✅ 目前無重大警示';
+}
+
+function showTrade() {
+  let html = '<p style="margin-bottom:8px;color:#5a2015;font-size:0.9rem">點擊商品進行買入（消耗金幣）或賣出：</p>';
+  state.tradeGoods.forEach((g,i) => {
+    html += `<div class="modal-item">
+      <span class="modal-item-emoji">${g.emoji}</span>
+      <span class="modal-item-text"><strong>${g.name}</strong><br><small>庫存：${g.stock} | 買：${g.buy}金 | 賣：${g.sell}金</small></span>
+      <div style="display:flex;flex-direction:column;gap:4px">
+        <button onclick="tradeBuy(${i})" style="background:#2d5a27;color:white;border:none;border-radius:3px;padding:3px 8px;cursor:pointer;font-size:0.75rem">買入</button>
+        <button onclick="tradeSell(${i})" style="background:#8b1a1a;color:white;border:none;border-radius:3px;padding:3px 8px;cursor:pointer;font-size:0.75rem">賣出</button>
+      </div>
+    </div>`;
+  });
+  showModal('⚖️ 貿易市場 TRADE', html);
+}
+
+window.tradeBuy = function(i) {
+  const g = state.tradeGoods[i];
+  if (state.gold < g.buy) { toast('金幣不足！'); return; }
+  state.gold -= g.buy; g.stock++;
+  addLog(`⚖️ 買入${g.emoji}${g.name} x1，支付${g.buy}金`);
+  toast(`買入 ${g.name}！`); updateStats(); closeModal(); showTrade();
+};
+window.tradeSell = function(i) {
+  const g = state.tradeGoods[i];
+  if (g.stock <= 0) { toast('庫存不足！'); return; }
+  state.gold += g.sell; g.stock--;
+  addLog(`⚖️ 賣出${g.emoji}${g.name} x1，獲得${g.sell}金`);
+  toast(`賣出 ${g.name}！+${g.sell}金`); updateStats(); closeModal(); showTrade();
+};
+
+function showMap() {
+  const mapHtml = `
+    <div style="background:linear-gradient(135deg,#87CEEB,#90EE90);border-radius:4px;padding:16px;text-align:center;font-size:2rem;line-height:2;position:relative;min-height:160px;border:2px solid #4a1c0a">
+      🌊&nbsp;&nbsp;🏝️&nbsp;&nbsp;🌊&nbsp;&nbsp;🌊<br>
+      🌊&nbsp;&nbsp;🏰&nbsp;&nbsp;🏘️&nbsp;&nbsp;🌲<br>
+      ⛵&nbsp;&nbsp;🏛️&nbsp;&nbsp;⛪&nbsp;&nbsp;🌴<br>
+      🌊&nbsp;&nbsp;🌊&nbsp;&nbsp;🏖️&nbsp;&nbsp;🌊
+      <div style="position:absolute;bottom:6px;right:8px;font-size:0.7rem;color:#333;font-family:monospace">N↑</div>
+    </div>
+    <p style="margin-top:10px;font-size:0.85rem;color:#5a2015;text-align:center">🏰 = 總督府 | 🏛️ = 議會 | 🏘️ = 殖民村 | ⛵ = 商船航道</p>`;
+  showModal('🗺️ 殖民地地圖', mapHtml);
+}
+
+// ══════════════════════════════════════
+// GAME TURNS
+// ══════════════════════════════════════
+function advanceTurn() {
+  state.seasonIdx = (state.seasonIdx + 1) % state.seasons.length;
+  if (state.seasonIdx === 0) state.year++;
+
+  // Random events
+  const income = Math.floor(50 + Math.random() * 100);
+  const popGrowth = Math.floor(10 + Math.random() * 30);
+  const moraleChange = Math.floor(-5 + Math.random() * 10);
+
+  state.gold += income;
+  state.population += popGrowth;
+  state.morale = Math.max(10, Math.min(100, state.morale + moraleChange));
+
+  const events = [
+    '🌧️ 季節性降雨豐沛，農業豐收',
+    '🏴‍☠️ 海盜騷擾外海，商船受損',
+    '🎉 節慶活動凝聚人心，士氣提升',
+    '🌪️ 熱帶風暴來襲，部分建設受損',
+    '🤝 與鄰近部落建立新貿易路線',
+    '💎 礦工發現寶石礦脈',
+  ];
+  const ev = events[Math.floor(Math.random() * events.length)];
+
+  addLog(`⏭️ 進入第${state.year}年，${state.seasons[state.seasonIdx]}。收入+${income}金，人口+${popGrowth}`);
+  addLog(ev);
+  toast(`新回合：${state.seasons[state.seasonIdx]}`);
+  updateStats();
+}
+
+// ══════════════════════════════════════
+// SAVE / RESTORE / HELP
+// ══════════════════════════════════════
+function saveGame() {
+  try {
+    const save = JSON.stringify(state);
+    sessionStorage.setItem('govSave', save);
+    addLog('💾 遊戲已儲存');
+    toast('遊戲儲存成功！💾');
+  } catch(e) { toast('儲存失敗'); }
+}
+
+function restoreGame() {
+  try {
+    const s = sessionStorage.getItem('govSave');
+    if (!s) { toast('找不到存檔！'); return; }
+    Object.assign(state, JSON.parse(s));
+    updateStats();
+    addLog('🔄 遊戲已讀取');
+    toast('遊戲讀取成功！🔄');
+  } catch(e) { toast('讀取失敗'); }
+}
+
+function showHelp() {
+  const html = `
+    <div style="font-size:0.9rem;color:#3d2b0a;line-height:1.8">
+      <p><strong>🎮 遊戲目標：</strong>管理您的殖民地，增加財富、人口與軍力，維持民心穩定。</p>
+      <hr style="margin:10px 0;border-color:#d4b87a">
+      <p>🤝 <strong>諮詢</strong> — 進行施政決策與建設</p>
+      <p>📜 <strong>人脈</strong> — 管理外交關係與談判</p>
+      <p>⚔️ <strong>遭遇</strong> — 處理突發事件</p>
+      <p>📔 <strong>日誌</strong> — 查閱歷史記錄</p>
+      <p>📊 <strong>報告</strong> — 查看殖民地狀況</p>
+      <p>⚖️ <strong>貿易</strong> — 買賣商品獲利</p>
+      <hr style="margin:10px 0;border-color:#d4b87a">
+      <p>⌨️ <strong>鍵盤：</strong> Q W E / A S D 觸發各功能</p>
+      <p>🕹️ <strong>虛擬搖杆：</strong>手機畫面左下角</p>
+      <p>⏭️ <strong>NEXT TURN</strong> — 推進時間（F鍵）</p>
+    </div>`;
+  showModal('❓ 遊戲說明 HELP', html);
+}
+
+// ══════════════════════════════════════
+// BUTTON PULSE ANIMATION
+// ══════════════════════════════════════
+function pulseBtn(type) {
+  const btns = document.querySelectorAll('.action-btn, .util-btn');
+  btns.forEach(b => {
+    const label = b.querySelector('.btn-label');
+    if (label && label.textContent.toLowerCase().includes(type.substring(0,4).toLowerCase())) {
+      b.classList.add('pressed');
+      setTimeout(() => b.classList.remove('pressed'), 200);
+    }
+  });
+}
+
+// ══════════════════════════════════════
+// KEYBOARD CONTROLS
+// ══════════════════════════════════════
+const keyMap = {
+  'q': 'consult', 'w': 'contacts', 'e': 'encounters',
+  'a': 'logbook', 's': 'reports', 'd': 'trade',
+  'f': null, // next turn
+  'Escape': 'escape',
+  'Enter': 'enter',
+  'ArrowLeft': 'nav-left', 'ArrowRight': 'nav-right',
+  'ArrowUp': 'nav-up', 'ArrowDown': 'nav-down',
+};
+
+document.addEventListener('keydown', e => {
+  const k = e.key;
+  if (k === 'Escape') { closeModal(); return; }
+  if (k === 'f' || k === 'F') { advanceTurn(); return; }
+
+  if (keyMap[k] && !['nav-left','nav-right','nav-up','nav-down','escape','enter'].includes(keyMap[k])) {
+    triggerAction(keyMap[k]);
+    return;
+  }
+
+  // Nav keys
+  if (k === 'ArrowRight') { state.navIdx = Math.min(state.navMax, state.navIdx + 1); updateNavHighlight(); }
+  if (k === 'ArrowLeft') { state.navIdx = Math.max(0, state.navIdx - 1); updateNavHighlight(); }
+  if (k === 'ArrowDown') { state.navIdx = Math.min(state.navMax, state.navIdx + 3); updateNavHighlight(); }
+  if (k === 'ArrowUp') { state.navIdx = Math.max(0, state.navIdx - 3); updateNavHighlight(); }
+  if (k === 'Enter') {
+    const actions = ['consult','contacts','encounters','logbook','reports','trade'];
+    triggerAction(actions[state.navIdx] || 'consult');
+  }
+});
+
+function updateNavHighlight() {
+  document.querySelectorAll('.action-btn').forEach((b, i) => {
+    b.classList.toggle('active-nav', i === state.navIdx);
+  });
+}
+
+// ══════════════════════════════════════
+// VIRTUAL JOYSTICK
+// ══════════════════════════════════════
+(function() {
+  const base = document.getElementById('joystick-base');
+  const knob = document.getElementById('joystick-knob');
+  const R = 33; // max radius
+  let active = false;
+  let cx = 55, cy = 55;
+
+  function moveKnob(x, y) {
+    const rect = base.getBoundingClientRect();
+    let dx = x - rect.left - 55;
+    let dy = y - rect.top - 55;
+    const dist = Math.sqrt(dx*dx + dy*dy);
+    if (dist > R) { dx *= R/dist; dy *= R/dist; }
+    knob.style.left = (55 + dx) + 'px';
+    knob.style.top = (55 + dy) + 'px';
+    knob.style.transform = 'translate(-50%,-50%)';
+
+    // Trigger actions based on direction
+    const angle = Math.atan2(dy, dx) * 180 / Math.PI;
+    if (dist > 15) {
+      if (angle > -45 && angle <= 45) return 'right';
+      if (angle > 45 && angle <= 135) return 'down';
+      if (angle < -45 && angle >= -135) return 'up';
+      return 'left';
+    }
+    return null;
+  }
+
+  function resetKnob() {
+    knob.style.left = '55px';
+    knob.style.top = '55px';
+    knob.style.transform = 'translate(-50%,-50%)';
+  }
+
+  let joystickTimer;
+  base.addEventListener('touchstart', e => {
+    e.preventDefault();
+    active = true;
+  }, { passive: false });
+
+  base.addEventListener('touchmove', e => {
+    e.preventDefault();
+    if (!active) return;
+    const t = e.touches[0];
+    const dir = moveKnob(t.clientX, t.clientY);
+    clearTimeout(joystickTimer);
+    joystickTimer = setTimeout(() => {
+      if (dir === 'up') { state.navIdx = Math.max(0, state.navIdx - 3); updateNavHighlight(); }
+      if (dir === 'down') { state.navIdx = Math.min(state.navMax, state.navIdx + 3); updateNavHighlight(); }
+      if (dir === 'left') { state.navIdx = Math.max(0, state.navIdx - 1); updateNavHighlight(); }
+      if (dir === 'right') { state.navIdx = Math.min(state.navMax, state.navIdx + 1); updateNavHighlight(); }
+    }, 150);
+  }, { passive: false });
+
+  base.addEventListener('touchend', e => {
+    e.preventDefault();
+    active = false;
+    resetKnob();
+    // Confirm selection on tap
+    if (e.changedTouches[0]) {
+      const actions = ['consult','contacts','encounters','logbook','reports','trade'];
+      triggerAction(actions[state.navIdx]);
+    }
+  }, { passive: false });
+})();
+
+// ══════════════════════════════════════
+// INIT
+// ══════════════════════════════════════
+updateStats();
+updateNavHighlight();
+// Add initial log entries
+setTimeout(() => addLog('⚠️ 北方邊境回報有陌生船隻目擊'), 1200);
+setTimeout(() => addLog('💌 主教來信：請求資助教堂重建'), 2400);
+</script>
+</body>
+</html>
